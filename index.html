@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Computing Exam Study App</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-2: #6366f1;
+      --good: #059669;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --maxw: 1300px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top right, rgba(2, 132, 199, 0.04), transparent 28%),
+        radial-gradient(circle at top left, rgba(99, 102, 241, 0.04), transparent 24%),
+        linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      color: var(--text);
+    }
+
+    a { color: var(--accent); }
+    code, .mono { font-family: var(--mono); }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px 18px 28px;
+      border-right: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(2, 132, 199, 0.05), rgba(99, 102, 241, 0.03));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+      line-height: 1.1;
+    }
+
+    .brand p, .small, .muted { color: var(--muted); }
+
+    .nav-group { margin-bottom: 18px; }
+
+    .nav-group h2 {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 18px 0 8px;
+    }
+
+    .sidebar a.nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      padding: 10px 12px;
+      margin: 6px 0;
+      border-radius: 10px;
+      color: var(--text);
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar a.nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: var(--border);
+    }
+
+    .progress-note {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.92rem;
+    }
+
+    .main {
+      padding: 32px 28px 70px;
+    }
+
+    .wrap {
+      width: min(100%, var(--maxw));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background:
+        linear-gradient(135deg, rgba(2, 132, 199, 0.06), rgba(99, 102, 241, 0.04)),
+        #ffffff;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 3vw, 2.9rem);
+      line-height: 1.08;
+    }
+
+    .hero p {
+      max-width: 900px;
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+
+    .hero-grid,
+    .stats-grid,
+    .card-grid,
+    .sim-grid,
+    .formula-grid,
+    .glossary-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 18px; }
+    .stats-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 24px; }
+    .card-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .sim-grid { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+    .formula-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .glossary-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+    .card,
+    .sim-card,
+    .formula-card,
+    .glossary-card,
+    .stat,
+    .tip,
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .stat, .tip {
+      padding: 18px;
+    }
+
+    .stat .num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    section.study-section {
+      margin-top: 34px;
+      scroll-margin-top: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      gap: 14px;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-head h3 {
+      margin: 0 0 10px 0;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      background: linear-gradient(90deg, #0f172a, #334155);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .section-head p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 750px;
+      line-height: 1.6;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .section-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.04);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .card { padding: 18px; }
+    .card h4, .sim-card h4, .formula-card h4, .glossary-card h4, .quiz-card h4 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    .card p, .card li, .sim-card p, .sim-card li,
+    .formula-card p, .glossary-card p, .quiz-card p, .quiz-card li {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .card ul, .quiz-card ul {
+      padding-left: 18px;
+      margin: 10px 0 0;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 0 16px;
+      margin-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 14px 0;
+      color: var(--text);
+    }
+
+    /* details-body removed here to avoid duplication */
+
+    .sim-card,
+    .formula-card,
+    .glossary-card,
+    .quiz-card {
+      padding: 18px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      margin: 12px 0 14px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .control-row label {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    input[type="range"], select, button {
+      width: 100%;
+    }
+
+    input[type="range"] { accent-color: var(--accent); }
+
+    select,
+    button {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); background: #f1f5f9; }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 10px;
+    }
+
+    .output,
+    .note-box,
+    .formula-box,
+    .result-box {
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.02);
+      margin-top: 16px;
+      overflow-x: auto;
+      font-size: 1.05rem;
+    }
+
+    .note-box.good { border-color: rgba(5, 150, 105, 0.3); }
+    .note-box.warn { border-color: rgba(217, 119, 6, 0.3); }
+    .note-box.bad { border-color: rgba(220, 38, 38, 0.3); }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      margin-top: 10px;
+    }
+
+    .equation {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #334155;
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .step {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { color: var(--text); }
+    td { color: var(--muted); }
+
+    .pill-good, .pill-warn, .pill-bad {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+    }
+    .pill-good { color: var(--good); border-color: rgba(5, 150, 105, 0.3); }
+    .pill-warn { color: var(--warn); border-color: rgba(217, 119, 6, 0.3); }
+    .pill-bad { color: var(--bad); border-color: rgba(220, 38, 38, 0.3); }
+
+    .quiz-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .quiz-option {
+      text-align: left;
+    }
+
+    .quiz-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .footer-note {
+      margin-top: 36px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main { padding: 24px 16px 60px; }
+    }
+    /* --- Enhanced Learning UX --- */
+    .reading-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      max-width: 800px; /* Optimal reading width */
+      margin: 0 auto; /* Center it */
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+
+    .learning-block {
+      background: #ffffff;
+      border-left: 4px solid var(--accent);
+      padding: 24px 32px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .learning-block.math {
+      border-left-color: var(--accent-2);
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.04), transparent);
+    }
+    
+    .learning-block.exam {
+      border-left-color: var(--warn);
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.04), transparent);
+    }
+
+    .learning-block h4 {
+      margin-top: 0;
+      font-size: 1.3rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .learning-block ul {
+      margin: 12px 0;
+      padding-left: 20px;
+    }
+
+    .learning-block li {
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+    
+    .learning-block strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .learning-block details {
+      margin-top: 16px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 16px 20px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+    
+    .learning-block details[open] {
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+    
+    .learning-block summary {
+      color: var(--warn);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      outline: none;
+    }
+    
+    .learning-block summary::before {
+      content: '▶';
+      font-size: 0.8em;
+      transition: transform 0.2s;
+    }
+    
+    .learning-block details[open] summary::before {
+      transform: rotate(90deg);
+    }
+    
+    /* Remove default arrow in webkit */
+    .learning-block summary::-webkit-details-marker {
+      display: none;
+    }
+    
+    .details-body {
+      padding: 16px 0 0 0;
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 1.05rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Quantum Computing Study App</h1>
+        <p>Local exam-prep site built from your lecture notes. Focused on theory, mathematics, algorithms, protocols, error correction, and universality.</p>
+      </div>
+
+      <div class="nav-group">
+        <h2>Start here</h2>
+        <a class="nav-link" href="#overview">🗺️ Course map</a>
+        <a class="nav-link" href="#formula-sheet">📐 Formula sheet</a>
+        <a class="nav-link" href="#quiz-mode">📝 Quiz mode</a>
+        <a class="nav-link" href="#glossary">📖 Glossary</a>
+      </div>
+
+      <div class="nav-group">
+        <h2>Lectures</h2>
+        <a class="nav-link" href="#lecture1">1️⃣ Lecture 1 — foundations</a>
+        <a class="nav-link" href="#lecture2">2️⃣ Lecture 2 — Deutsch, no-cloning, teleportation</a>
+        <a class="nav-link" href="#lecture3a">3️⃣ Lecture 3a — Grover</a>
+        <a class="nav-link" href="#lecture3b">🔐 Lecture 3b — cryptography and BB84</a>
+        <a class="nav-link" href="#lecture4">🛠️ Lecture 4 — error correction and universality</a>
+      </div>
+
+      <div class="nav-group">
+        <h2>Interactive labs</h2>
+        <a class="nav-link" href="#sim-foundations">🧲 Complex + qubit explorers</a>
+        <a class="nav-link" href="#sim-algorithms">⚡ Deutsch + teleportation</a>
+        <a class="nav-link" href="#sim-grover">🔍 Grover simulator</a>
+        <a class="nav-link" href="#sim-bb84">📡 BB84 simulator</a>
+        <a class="nav-link" href="#sim-qec">🛡️ Error-correction visualizer</a>
+      </div>
+
+      <div class="progress-note">
+        <strong>Study tip</strong>
+        <p class="small">The administrative slides and announcements are intentionally omitted from the main notes. The app concentrates on examinable concepts and worked reasoning.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="wrap">
+        <section id="overview" class="hero">
+          <h2>Learn the full lecture set as a connected story</h2>
+          <p>This webapp turns the lecture PDFs into a study guide you can revise locally. It covers the mathematical foundations, the core quantum algorithms and communication protocols, BB84 quantum key distribution, quantum error correction, and the gate-set ideas behind universal quantum computing.</p>
+
+          <div class="hero-grid">
+            <div class="tip">
+              <strong>Best revision order</strong>
+              <p>Foundations → measurement → entanglement → algorithms → cryptography → error correction → universality.</p>
+            </div>
+            <div class="tip">
+              <strong>Common exam traps</strong>
+              <p>Global phase vs relative phase, amplitudes vs probabilities, measurement collapse, and why quantum parallelism alone does not reveal all computed values.</p>
+            </div>
+            <div class="tip">
+              <strong>Use the simulators</strong>
+              <p>Each simulator highlights one lecture idea: phase kickback, Bell-pair logic, amplitude amplification, basis mismatch, or syndrome decoding.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="stats-grid">
+          <div class="stat"><div class="num">5</div><div>Lecture packs covered</div></div>
+          <div class="stat"><div class="num">9</div><div>Interactive visual tools</div></div>
+          <div class="stat"><div class="num">30</div><div>Quiz questions</div></div>
+          <div class="stat"><div class="num">1</div><div>Local static app, no dependencies</div></div>
+        </div>
+
+        <section id="lecture1" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Lecture 1 — Mathematical foundations, qubits, gates, measurement, entanglement</h3>
+              <p>This lecture builds the language used by everything else. If this part is weak, later algorithms look like magic instead of linear algebra.</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">Complex numbers</span>
+              <span class="tag">Matrices</span>
+              <span class="tag">Qubits</span>
+              <span class="tag">Entanglement</span>
+            </div>
+          </div>
+
+          <div class="reading-flow">
+            <div class="learning-block math">
+              <h4>📐 1. Why quantum computing is different</h4>
+              <ul>
+                <li>Information is represented in physical systems that obey quantum mechanics, not classical Boolean logic.</li>
+                <li>A quantum state can be in a superposition of basis states, so amplitudes can interfere.</li>
+                <li>Quantum advantage does <em>not</em> come from reading all parallel branches directly. It comes from designing interference so that the right answer is more measurable.</li>
+                <li>Quantum ideas are useful both for algorithms and for communication/security.</li>
+              </ul>
+              <details>
+                <summary>What this means for exams</summary>
+                <div class="details-body">If asked why QC can outperform classical computing, do not just say “because of superposition”. Add <strong>unitary evolution + interference + measurement structure</strong>. Superposition alone is insufficient.</div>
+              </details>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 2. Complex numbers</h4>
+              <ul>
+                <li>A complex number is <span class="mono">a + bi</span> with <span class="mono">i² = -1</span>.</li>
+                <li>Conjugate: <span class="mono">a + bi ↦ a - bi</span>.</li>
+                <li>Modulus: <span class="mono">|a + bi| = √(a² + b²)</span>.</li>
+                <li>In quantum mechanics, probabilities come from <strong>squared moduli</strong>, not from amplitudes directly.</li>
+              </ul>
+              <div class="formula-box equation">(a + bi)(c + di) = (ac - bd) + (ad + bc)i
+|a + bi|² = a² + b²</div>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 3. Vectors and matrices</h4>
+              <ul>
+                <li>Single-qubit states are 2-component complex column vectors.</li>
+                <li>Operations are matrix-vector multiplications.</li>
+                <li>Quantum gates must be <strong>unitary</strong>: <span class="mono">UU* = I</span>, where <span class="mono">U*</span> is the conjugate transpose.</li>
+                <li>Unitary gates are reversible because they have inverses.</li>
+              </ul>
+              <details>
+                <summary>Conjugate transpose vs ordinary transpose</summary>
+                <div class="details-body">In real-valued linear algebra, transpose often suffices. In quantum mechanics we usually need the conjugate transpose because entries can be complex. That is what preserves norm and therefore total probability.</div>
+              </details>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 4. The qubit</h4>
+              <ul>
+                <li>General state: <span class="mono">a|0⟩ + b|1⟩</span> with <span class="mono">|a|² + |b|² = 1</span>.</li>
+                <li><span class="mono">|0⟩</span> and <span class="mono">|1⟩</span> are basis states, analogous to classical bit values.</li>
+                <li>The normalization condition is required because measurement probabilities must sum to 1.</li>
+                <li>A qubit is an abstract data type with specific allowed operations: unitary evolution and measurement.</li>
+              </ul>
+              <details>
+                <summary>Physical implementations from the lecture</summary>
+                <div class="details-body">The notes mention several possible physical qubits: spin up/down of an ion, horizontal/vertical polarization of a photon, or clockwise/anticlockwise current in a superconducting loop. The abstract mathematics stays the same even though the hardware differs.</div>
+              </details>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 5. Standard one-qubit gates</h4>
+              <ul>
+                <li><span class="mono">X</span> swaps <span class="mono">|0⟩</span> and <span class="mono">|1⟩</span> (bit flip).</li>
+                <li><span class="mono">Z</span> leaves <span class="mono">|0⟩</span> unchanged and negates <span class="mono">|1⟩</span> (phase flip).</li>
+                <li><span class="mono">Y</span> combines bit and phase behaviour with factors of <span class="mono">i</span>.</li>
+                <li><span class="mono">H</span> maps basis states to superpositions.</li>
+                <li><span class="mono">P</span> multiplies the amplitude of <span class="mono">|1⟩</span> by <span class="mono">i</span>.</li>
+              </ul>
+              <div class="formula-box equation">H|0⟩ = (|0⟩ + |1⟩)/√2 = |+⟩
+H|1⟩ = (|0⟩ - |1⟩)/√2 = |-⟩</div>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 6. Measurement</h4>
+              <ul>
+                <li>If a qubit is <span class="mono">a|0⟩ + b|1⟩</span>, measuring gives 0 with probability <span class="mono">|a|²</span> and 1 with probability <span class="mono">|b|²</span>.</li>
+                <li>After measurement, the state collapses to the observed basis state.</li>
+                <li>Measurement is irreversible, unlike unitary gates.</li>
+              </ul>
+              <details>
+                <summary>Global phase trap</summary>
+                <div class="details-body">Multiplying the whole state by the same scalar of modulus 1 does not change measurement statistics. Relative phase <em>does</em> matter, because it affects later interference.</div>
+              </details>
+            </div>
+
+            <div class="learning-block exam">
+              <h4>🎯 7. Multiple qubits and basis ordering</h4>
+              <ul>
+                <li>For <span class="mono">n</span> qubits, the standard basis has <span class="mono">2ⁿ</span> states.</li>
+                <li>For two qubits, a general state is <span class="mono">a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩</span>.</li>
+                <li>The vector ordering follows binary numerical order: <span class="mono">|00⟩, |01⟩, |10⟩, |11⟩</span>.</li>
+                <li>Applying a gate to one qubit means it acts on every basis term where that qubit appears.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 8. Partial measurement of a multi-qubit state</h4>
+              <ul>
+                <li>You do not have to measure every qubit at once. Measuring a subset keeps only the parts of the superposition consistent with the observed result.</li>
+                <li>Example from the notes: for <span class="mono">a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩</span>, measuring the first qubit gives 0 with probability <span class="mono">|a|² + |b|²</span> and leaves a renormalized state proportional to <span class="mono">a|00⟩ + b|01⟩</span>.</li>
+                <li>Similarly, result 1 occurs with probability <span class="mono">|c|² + |d|²</span> and leaves a renormalized state proportional to <span class="mono">c|10⟩ + d|11⟩</span>.</li>
+                <li>This rule is crucial for understanding teleportation branches and entanglement collapse.</li>
+              </ul>
+              <div class="formula-box equation">Measure first qubit = 0:
+probability = |a|² + |b|²
+post-measurement state = (a|00⟩ + b|01⟩) / √(|a|² + |b|²)</div>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 9. CNOT and controlled operations</h4>
+              <ul>
+                <li>CNOT flips the target qubit only when the control qubit is 1.</li>
+                <li>It is defined by its action on basis states and can also be written as a 4×4 unitary matrix.</li>
+                <li>On superpositions, it acts linearly on each basis component.</li>
+              </ul>
+              <div class="formula-box equation">CNOT|00⟩ = |00⟩
+CNOT|01⟩ = |01⟩
+CNOT|10⟩ = |11⟩
+CNOT|11⟩ = |10⟩</div>
+            </div>
+
+            <div class="learning-block exam">
+              <h4>🎯 10. Entanglement</h4>
+              <ul>
+                <li>A state is entangled if it cannot be factored into independent states of smaller subsystems.</li>
+                <li><span class="mono">(|00⟩ + |11⟩)/√2</span> is entangled. <span class="mono">(|00⟩ + |01⟩)/√2</span> is not.</li>
+                <li>Measuring one qubit of an entangled pair affects the joint state immediately, but does not allow faster-than-light signalling.</li>
+              </ul>
+              <details>
+                <summary>Quick factorization test for two qubits</summary>
+                <div class="details-body">For <span class="mono">a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩</span>, separability requires <span class="mono">ad - bc = 0</span>. If not, the state is entangled.</div>
+              </details>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 11. Bell, GHZ, and W states</h4>
+              <ul>
+                <li>Bell states are four maximally entangled two-qubit basis states.</li>
+                <li>The GHZ state is <span class="mono">(|000⟩ + |111⟩)/√2</span>.</li>
+                <li>The W state is <span class="mono">(|001⟩ + |010⟩ + |100⟩)/√3</span>.</li>
+                <li>Bell states are especially important because teleportation and superdense coding are built around them.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 12. Circuit-diagram notation</h4>
+              <ul>
+                <li>Quantum circuits are read left to right.</li>
+                <li>Single horizontal lines represent qubits; double lines represent classical bits.</li>
+                <li>Filled control dots indicate controlled operations such as CNOT.</li>
+                <li>The meter symbol denotes measurement.</li>
+                <li>The lecture notes emphasize that these diagrams mix hardware-style notation with high-level algorithm structure.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sim-foundations" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Interactive foundations lab</h3>
+              <p>Use these to connect the formulas to geometry, amplitudes, probabilities, and entanglement.</p>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-card">
+              <h4>Complex number explorer</h4>
+              <p>Move the real and imaginary parts. The plot shows the number, its conjugate, and the modulus.</p>
+              <div class="controls">
+                <div class="control-row"><label for="complex-real">Real part <span id="complex-real-val"></span></label><input id="complex-real" type="range" min="-4" max="4" step="0.1" value="2"></div>
+                <div class="control-row"><label for="complex-imag">Imaginary part <span id="complex-imag-val"></span></label><input id="complex-imag" type="range" min="-4" max="4" step="0.1" value="1.5"></div>
+              </div>
+              <canvas id="complex-canvas" width="360" height="260"></canvas>
+              <div id="complex-output" class="output equation"></div>
+            </div>
+
+            <div class="sim-card">
+              <h4>Single-qubit explorer</h4>
+              <p>Reset a qubit using angles, then apply gates. This shows amplitudes, probabilities, and the difference between phase and measurement chance.</p>
+              <div class="controls">
+                <div class="control-row"><label for="theta-slider">θ for reset state <span id="theta-val"></span></label><input id="theta-slider" type="range" min="0" max="180" step="1" value="60"></div>
+                <div class="control-row"><label for="phi-slider">φ for reset state <span id="phi-val"></span></label><input id="phi-slider" type="range" min="-180" max="180" step="1" value="45"></div>
+              </div>
+              <div class="button-row">
+                <button id="qubit-reset">Reset</button>
+                <button data-gate="I" class="qubit-gate">I</button>
+                <button data-gate="X" class="qubit-gate">X</button>
+                <button data-gate="Y" class="qubit-gate">Y</button>
+                <button data-gate="Z" class="qubit-gate">Z</button>
+                <button data-gate="H" class="qubit-gate">H</button>
+                <button data-gate="P" class="qubit-gate">P</button>
+                <button id="qubit-measure">Measure</button>
+              </div>
+              <canvas id="qubit-canvas" width="360" height="260"></canvas>
+              <div id="qubit-output" class="output equation"></div>
+            </div>
+
+            <div class="sim-card">
+              <h4>Two-qubit / entanglement explorer</h4>
+              <p>Create Bell states or other states, then check whether the result is separable or entangled.</p>
+              <div class="controls">
+                <div class="control-row"><label for="basis-select">Reset basis state</label><select id="basis-select"><option value="0">|00⟩</option><option value="1">|01⟩</option><option value="2">|10⟩</option><option value="3">|11⟩</option></select></div>
+              </div>
+              <div class="button-row">
+                <button id="pair-reset">Reset</button>
+                <button id="pair-h0">H on q0</button>
+                <button id="pair-h1">H on q1</button>
+                <button id="pair-x0">X on q0</button>
+                <button id="pair-x1">X on q1</button>
+                <button id="pair-cnot01">CNOT 0→1</button>
+                <button id="pair-cnot10">CNOT 1→0</button>
+                <button id="pair-measure">Measure</button>
+              </div>
+              <canvas id="pair-canvas" width="360" height="260"></canvas>
+              <div id="pair-output" class="output equation"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="lecture2" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Lecture 2 — Deutsch’s algorithm, no-cloning, teleportation, superdense coding</h3>
+              <p>This lecture shows how phase information becomes computationally useful, and how entanglement supports communication protocols.</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">Phase kickback</span>
+              <span class="tag">No-cloning</span>
+              <span class="tag">Teleportation</span>
+              <span class="tag">Superdense coding</span>
+            </div>
+          </div>
+
+          <div class="reading-flow">
+            <div class="learning-block">
+              <h4>💡 1. Deutsch’s problem</h4>
+              <ul>
+                <li>Given <span class="mono">f : {0,1} → {0,1}</span>, promised either constant or balanced, determine which.</li>
+                <li>Classically you need both <span class="mono">f(0)</span> and <span class="mono">f(1)</span>.</li>
+                <li>Quantumly, use an oracle <span class="mono">F|x⟩|y⟩ = |x⟩|f(x) ⊕ y⟩</span>.</li>
+                <li>The key is to feed in <span class="mono">|−⟩</span>, not just computational basis states.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 2. Phase kickback in Deutsch’s algorithm</h4>
+              <ul>
+                <li><span class="mono">F|x⟩|+⟩ = |x⟩|+⟩</span>, so nothing useful appears.</li>
+                <li><span class="mono">F|x⟩|−⟩ = (-1)<sup>f(x)</sup>|x⟩|−⟩</span>.</li>
+                <li>The answer is not stored as a classical output bit, but as a <strong>relative phase</strong>.</li>
+                <li>After preparing <span class="mono">|+⟩|−⟩</span>, the first qubit ends up in <span class="mono">|+⟩</span> if <span class="mono">f</span> is constant and <span class="mono">|−⟩</span> if balanced.</li>
+                <li>Applying <span class="mono">H</span> to the first qubit converts this to measurable basis states: 0 for constant, 1 for balanced.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 3. Deutsch–Jozsa generalization</h4>
+              <ul>
+                <li>For an <span class="mono">n</span>-bit function promised constant or balanced, one oracle call still suffices quantumly.</li>
+                <li>Classically the worst case needs <span class="mono">2ⁿ⁻¹ + 1</span> evaluations.</li>
+                <li>This gives an exponential separation for a promise problem.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 4. No-cloning theorem</h4>
+              <ul>
+                <li>There is no unitary <span class="mono">U</span> that maps <span class="mono">|s⟩|e⟩</span> to <span class="mono">|s⟩|s⟩</span> for every unknown state <span class="mono">|s⟩</span>.</li>
+                <li>The geometric proof uses angle preservation by unitary operators.</li>
+                <li>If cloning were possible, arbitrary angles would have to satisfy <span class="mono">cos²θ = cosθ</span>, forcing only 0 or 1, which is false in general.</li>
+              </ul>
+              <details>
+                <summary>Why this matters</summary>
+                <div class="details-body">No-cloning is why naïve copying cannot be used for quantum error correction or for eavesdropping on QKD without disturbance. It is one of the most important structural differences from classical information.</div>
+              </details>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 5. Quantum teleportation</h4>
+              <ul>
+                <li>Alice and Bob share a Bell pair <span class="mono">(|00⟩ + |11⟩)/√2</span>.</li>
+                <li>Alice has an unknown qubit <span class="mono">a|0⟩ + b|1⟩</span>.</li>
+                <li>Alice applies CNOT and H, then measures two qubits and sends two classical bits to Bob.</li>
+                <li>Bob applies a correction: none, <span class="mono">X</span>, <span class="mono">Z</span>, or <span class="mono">XZ</span>, depending on those bits.</li>
+                <li>Bob’s qubit becomes exactly the original state; Alice’s original qubit is destroyed.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 6. Teleportation probability structure</h4>
+              <ul>
+                <li>The four measurement outcomes are equally likely, each with probability <span class="mono">1/4</span>.</li>
+                <li>Teleportation is deterministic overall because Bob’s conditional correction removes the randomness.</li>
+                <li>The protocol does not send information faster than light because Bob cannot recover the state until Alice’s two classical bits arrive.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 7. Experimental verification of teleportation</h4>
+              <ul>
+                <li>Teleportation cannot be verified from a single run because measuring the output only reveals one basis outcome.</li>
+                <li>Experiments repeat the protocol on many prepared input states and compare statistics against theoretical expectations.</li>
+                <li>The lecture notes mention a classical-vs-quantum threshold of <span class="mono">3/4</span> in one experimental analysis: performance above that threshold cannot be explained without entanglement.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 8. Superdense coding</h4>
+              <ul>
+                <li>Alice and Bob share a Bell pair in advance.</li>
+                <li>Alice encodes two classical bits by applying one of four operations to her half: <span class="mono">I, X, Z, XZ</span>.</li>
+                <li>She sends just one qubit to Bob.</li>
+                <li>Bob applies CNOT and H, converting the Bell basis back into the computational basis, then measures both qubits.</li>
+                <li>One transmitted qubit plus one shared Bell pair communicates two classical bits.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 9. Communication perspective</h4>
+              <ul>
+                <li>Teleportation sends one unknown qubit state using entanglement + two classical bits.</li>
+                <li>Superdense coding sends two classical bits using entanglement + one transmitted qubit.</li>
+                <li>These are dual-looking protocols built from the same Bell-pair resource.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sim-algorithms" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Deutsch and teleportation simulators</h3>
+              <p>These show phase kickback, measurement branching, and the role of classical correction bits.</p>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-card">
+              <h4>Deutsch’s algorithm simulator</h4>
+              <p>Pick one of the four possible one-bit functions. The simulator walks through the circuit state-by-state.</p>
+              <div class="controls">
+                <div class="control-row"><label for="deutsch-function">Oracle function</label><select id="deutsch-function"><option value="const0">f(0)=0, f(1)=0 (constant)</option><option value="const1">f(0)=1, f(1)=1 (constant)</option><option value="identity">f(0)=0, f(1)=1 (balanced)</option><option value="not">f(0)=1, f(1)=0 (balanced)</option></select></div>
+              </div>
+              <div id="deutsch-output" class="output"></div>
+            </div>
+
+            <div class="sim-card">
+              <h4>Teleportation branch explorer</h4>
+              <p>Choose an input state and see all four measurement branches, Bob’s pre-correction state, and the correction that restores the original qubit.</p>
+              <div class="controls">
+                <div class="control-row"><label for="teleport-state">Input state</label><select id="teleport-state"><option value="zero">|0⟩</option><option value="one">|1⟩</option><option value="plus">|+⟩</option><option value="minus">|-⟩</option><option value="phase">(|0⟩ + i|1⟩)/√2</option><option value="custom">Custom from single-qubit explorer</option></select></div>
+              </div>
+              <div id="teleport-output" class="output"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="lecture3a" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Lecture 3a — Grover’s search algorithm</h3>
+              <p>Grover’s algorithm is the clearest example of amplitude amplification: the marked state is not created from nothing, it is gradually made more likely.</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">Oracle phase inversion</span>
+              <span class="tag">Diffusion operator</span>
+              <span class="tag">Amplitude amplification</span>
+            </div>
+          </div>
+
+          <div class="reading-flow">
+            <div class="learning-block">
+              <h4>💡 1. Problem statement</h4>
+              <ul>
+                <li>There is an unknown Boolean function <span class="mono">f : {0,1}ⁿ → {0,1}</span>.</li>
+                <li>Exactly one input <span class="mono">w</span> satisfies <span class="mono">f(w)=1</span>; all others give 0.</li>
+                <li>The task is to find <span class="mono">w</span>.</li>
+                <li>Classically the worst case needs <span class="mono">O(N)</span> evaluations, where <span class="mono">N = 2ⁿ</span>.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 2. Oracle as a phase flip</h4>
+              <ul>
+                <li>Grover uses a unitary <span class="mono">U</span> such that <span class="mono">U|x⟩ = -|x⟩</span> if <span class="mono">f(x)=1</span>, otherwise <span class="mono">U|x⟩ = |x⟩</span>.</li>
+                <li>So the marked state is singled out by a sign change only.</li>
+                <li>The sign change matters because the diffusion step turns relative phase differences into amplitude changes.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 3. Uniform superposition and diffusion</h4>
+              <ul>
+                <li>Start in <span class="mono">|s⟩ = (1/√N)∑|x⟩</span>.</li>
+                <li>The diffusion operator is <span class="mono">G = 2|s⟩⟨s| - I</span>.</li>
+                <li>Operationally, <span class="mono">G</span> reflects amplitudes about their average value.</li>
+              </ul>
+              <div class="formula-box equation">If amplitudes are a₀, a₁, ..., aₙ₋₁ and average is μ,
+then diffusion maps each amplitude to 2μ - aᵢ.</div>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 4. Algorithm structure</h4>
+              <ul>
+                <li>Prepare <span class="mono">|s⟩</span>.</li>
+                <li>Repeat <span class="mono">r</span> times: apply <span class="mono">U</span> then <span class="mono">G</span>.</li>
+                <li>Measure all qubits.</li>
+                <li>The best iteration count is approximately <span class="mono">r ≈ π√N/4</span>.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block exam">
+              <h4>🎯 5. The small examples matter</h4>
+              <ul>
+                <li><strong>1 bit:</strong> Grover fails; the amplitudes do not concentrate on the answer.</li>
+                <li><strong>2 bits:</strong> one iteration finds the marked state perfectly, but the approximation formula suggests 2, showing that the formula is asymptotic guidance rather than magic.</li>
+                <li><strong>3 bits:</strong> one iteration gives success about 0.78, two about 0.95, and a third iteration overshoots and drops success badly.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 6. Geometric interpretation</h4>
+              <ul>
+                <li>The state always stays in the plane spanned by <span class="mono">|w⟩</span> and the equally weighted superposition of all non-solution states.</li>
+                <li>Each Grover iteration rotates the state vector toward <span class="mono">|w⟩</span>.</li>
+                <li>After the optimal number of rotations, the vector is closest to <span class="mono">|w⟩</span>. More iterations rotate it away again.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 7. Probabilistic but checkable</h4>
+              <ul>
+                <li>Even at the right stopping point, there can still be a nonzero failure probability.</li>
+                <li>You can verify a candidate solution by evaluating <span class="mono">f</span> on it.</li>
+                <li>So repeated runs drive the total failure rate down.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block exam">
+              <h4>🎯 8. Why this is a real speedup</h4>
+              <ul>
+                <li>Quadratic speedup from <span class="mono">O(N)</span> to <span class="mono">O(√N)</span>.</li>
+                <li>Not exponential, but still substantial for large search spaces.</li>
+                <li>It is one of the canonical examples of interference being used algorithmically rather than just descriptively.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sim-grover" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>🔍 Grover simulator</h3>
+              <p>Choose the number of qubits and the marked state. Then step through amplitude amplification and watch success probability change.</p>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-card">
+              <h4>Amplitude amplification explorer</h4>
+              <p class="small">Conceptual simulator. The special 2-qubit case is handled separately because the lecture notes show that one iteration succeeds perfectly even though the approximation formula suggests 2.</p>
+              <div class="controls">
+                <div class="control-row"><label for="grover-qubits">Number of qubits</label><select id="grover-qubits"><option value="2">2 qubits (4 states)</option><option value="3" selected>3 qubits (8 states)</option></select></div>
+                <div class="control-row"><label for="grover-marked">Marked state</label><select id="grover-marked"></select></div>
+              </div>
+              <div class="button-row">
+                <button id="grover-reset">Reset</button>
+                <button id="grover-step">Apply U then G</button>
+                <button id="grover-optimal">Jump to best stopping point</button>
+              </div>
+              <canvas id="grover-canvas" width="420" height="280"></canvas>
+              <div id="grover-output" class="output"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="lecture3b" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Lecture 3b — Cryptography, RSA motivation, quantum key distribution</h3>
+              <p>This lecture explains why quantum communication matters: not because it magically hides information, but because physics itself constrains copying and eavesdropping.</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">One-time pad</span>
+              <span class="tag">RSA motivation</span>
+              <span class="tag">BB84</span>
+              <span class="tag">No-cloning security</span>
+            </div>
+          </div>
+
+          <div class="reading-flow">
+            <div class="learning-block">
+              <h4>💡 1. Symmetric cryptography and one-time pad</h4>
+              <ul>
+                <li>Classical symmetric cryptography uses the same shared key for encryption and decryption.</li>
+                <li>A one-time pad encrypts by XORing the message bits with a random key of equal length.</li>
+                <li>Decryption is the same XOR again because <span class="mono">(m ⊕ k) ⊕ k = m</span>.</li>
+                <li>For perfect secrecy, the key must be random, secret, and never reused.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 2. Public-key motivation and RSA</h4>
+              <ul>
+                <li>RSA uses a public encryption key and a private decryption key.</li>
+                <li>Its practical security relies on the difficulty of factorizing large numbers.</li>
+                <li>Shor’s algorithm threatens RSA because it gives an efficient quantum factoring algorithm.</li>
+                <li>This motivates quantum-safe and quantum-based approaches to secure communication.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 3. BB84 ingredients</h4>
+              <ul>
+                <li>Two bases are used: standard <span class="mono">{|0⟩, |1⟩}</span> and diagonal <span class="mono">{|+⟩, |-⟩}</span>.</li>
+                <li>Measuring in the same basis reveals the encoded bit with certainty.</li>
+                <li>Measuring in the wrong basis gives a random bit.</li>
+                <li>A diagonal-basis measurement can be implemented by applying <span class="mono">H</span> then measuring normally.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 4. BB84 protocol</h4>
+              <ul>
+                <li>Alice chooses random bits and random bases, encodes qubits, and sends them.</li>
+                <li>Bob chooses random bases and measures each qubit.</li>
+                <li>They publicly compare only the basis choices, not the bit values.</li>
+                <li>Positions where the bases matched become the sifted key.</li>
+                <li>On average, about half of the transmitted qubits survive basis sifting.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 5. Why eavesdropping is detectable</h4>
+              <ul>
+                <li>An attacker cannot clone unknown qubits to keep perfect copies for later.</li>
+                <li>If the attacker intercepts and resends, wrong-basis measurements disturb some qubits.</li>
+                <li>Alice and Bob can publicly compare a sacrificed subset of sifted bits to estimate the error rate.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 6. Security level</h4>
+              <ul>
+                <li>The lecture notes mention Mayers’ security proof: BB84 is secure against any attack allowed by physics, not just simple intercept-resend.</li>
+                <li>This is called <strong>unconditional security</strong>.</li>
+                <li>Authentication is still needed so Alice and Bob know they are talking to each other.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 7. Quantum randomness</h4>
+              <ul>
+                <li>Randomness can be generated physically by preparing a superposition such as <span class="mono">|+⟩</span> and measuring.</li>
+                <li>This is genuine physical randomness, not deterministic pseudo-randomness.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 8. Big-picture comparison</h4>
+              <ul>
+                <li>Classical crypto usually assumes certain mathematical problems stay hard.</li>
+                <li>QKD security is instead tied to basic physical limits such as no-cloning and measurement disturbance.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sim-bb84" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>📡 BB84 simulator</h3>
+              <p>Generate a random key exchange with or without an intercept-resend attacker and inspect the sifted key.</p>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-card">
+              <h4>QKD walkthrough</h4>
+              <p class="small">Conceptual simulator. It models ideal BB84 logic and a simple intercept-resend attacker, not full physical noise or all possible attacks.</p>
+              <div class="controls">
+                <div class="control-row"><label for="bb84-length">Transmission length</label><select id="bb84-length"><option>8</option><option>12</option><option selected>16</option><option>20</option></select></div>
+                <div class="control-row"><label for="bb84-eve">Attacker mode</label><select id="bb84-eve"><option value="none">No attacker</option><option value="intercept">Intercept-resend attacker</option></select></div>
+              </div>
+              <div class="button-row">
+                <button id="bb84-run">Generate run</button>
+              </div>
+              <div id="bb84-output" class="output"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="lecture4" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Lecture 4 — Error correction, stabilizer states, Toffoli, universal gate sets</h3>
+              <p>This lecture addresses both reliability and expressive power: how to protect quantum information and what gate sets are needed for full quantum computation.</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">Bit flip code</span>
+              <span class="tag">Phase flip code</span>
+              <span class="tag">Shor code</span>
+              <span class="tag">Universality</span>
+            </div>
+          </div>
+
+          <div class="reading-flow">
+            <div class="learning-block">
+              <h4>💡 1. Why error correction is needed</h4>
+              <ul>
+                <li>Quantum states are fragile: decoherence, noise, and environmental coupling change amplitudes or collapse states.</li>
+                <li>Unlike classical bits, qubits cannot simply be copied and majority-voted because of the no-cloning theorem.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 2. Classical repetition vs quantum coding</h4>
+              <ul>
+                <li>Classically, sending 000 or 111 and majority decoding corrects one bit flip.</li>
+                <li>Quantumly, we instead encode <span class="mono">α|0⟩ + β|1⟩</span> as <span class="mono">α|000⟩ + β|111⟩</span>.</li>
+                <li>This is not copying; it is a new entangled encoded state containing the same logical information.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 3. Three-qubit bit-flip code</h4>
+              <ul>
+                <li>Encoding: <span class="mono">α|0⟩ + β|1⟩ ↦ α|000⟩ + β|111⟩</span>.</li>
+                <li>Ancilla-assisted syndrome measurement checks whether neighboring qubits agree.</li>
+                <li>Syndrome table from the lecture:</li>
+              </ul>
+              <div class="formula-box equation">m₀ m₁  correction
+0  0   none
+1  0   X on first qubit
+1  1   X on middle qubit
+0  1   X on third qubit</div>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 4. Why syndrome measurement is safe</h4>
+              <ul>
+                <li>The ancilla qubits extract parity information, not the logical amplitudes <span class="mono">α</span> and <span class="mono">β</span>.</li>
+                <li>At the measurement point, the ancillas are not entangled with the logical state in a way that reveals the encoded superposition.</li>
+                <li>So error information can be learned without collapsing the logical qubit.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 5. Phase-flip code</h4>
+              <ul>
+                <li>A phase flip changes <span class="mono">α|0⟩ + β|1⟩</span> to <span class="mono">α|0⟩ - β|1⟩</span>.</li>
+                <li>Use <span class="mono">H</span> to convert between standard-basis bit differences and diagonal-basis phase differences.</li>
+                <li>So the phase-flip code is the bit-flip code performed in the Hadamard-transformed basis.</li>
+                <li>The full mechanism from the notes is: apply <span class="mono">H</span> to every encoded qubit, perform the same parity/syndrome extraction as in the bit-flip code, then apply <span class="mono">H</span> again.</li>
+                <li>After the syndrome identifies the damaged position, use <span class="mono">Z</span> instead of <span class="mono">X</span> for correction.</li>
+              </ul>
+              <div class="formula-box equation">Phase-flip recovery idea:
+H on each encoded qubit → convert phase flips into bit flips
+measure the same syndrome bits m₀,m₁
+apply Z correction to the identified qubit
+apply H again to return to the original basis</div>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 6. Shor code</h4>
+              <ul>
+                <li>The Shor code first phase-encodes, then bit-flip-encodes each of the three resulting qubits.</li>
+                <li>This produces a 9-qubit code.</li>
+                <li>It can correct both bit flips and phase flips, and therefore any single-qubit error.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 7. Why correcting X and Z is enough</h4>
+              <ul>
+                <li>Any single-qubit unitary error can be written as a linear combination of <span class="mono">I</span>, <span class="mono">X</span>, <span class="mono">Z</span>, and <span class="mono">XZ</span> (or equivalently the Pauli basis).</li>
+                <li>If the code corrects bit flip and phase flip components, the linearity of the decoding circuit extends this correction to arbitrary single-qubit errors.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 8. Testing error correction</h4>
+              <ul>
+                <li>For bit-flip code tests, avoid states unchanged by X, such as <span class="mono">|+⟩</span>.</li>
+                <li>The lecture suggests using <span class="mono">|0⟩</span>, <span class="mono">|1⟩</span>, or <span class="mono">RY(π/3)|0⟩ = (√3/2)|0⟩ + (1/2)|1⟩</span>.</li>
+                <li>For phase-flip testing, use a superposition like <span class="mono">|+⟩</span> and then apply <span class="mono">H</span> at the end to convert phase differences into measurement differences.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 9. Stabilizer gate sets</h4>
+              <ul>
+                <li>With <span class="mono">CNOT</span>, <span class="mono">H</span>, and <span class="mono">P</span>, you can create stabilizer states, including Bell states and the states needed for many textbook protocols.</li>
+                <li>But this set is not universal for arbitrary quantum computation.</li>
+                <li>Important things still possible: Deutsch–Jozsa, teleportation, superdense coding, BB84, and several error-correcting codes.</li>
+                <li>Not enough for Grover or Shor’s factoring algorithm.</li>
+                <li>The lecture notes also give stabilizer-state counts: 6 for one qubit, 60 for two qubits, and 1080 for three qubits.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 10. Why CNOT is not classically universal</h4>
+              <ul>
+                <li>CNOT is affine mod 2: <span class="mono">(x, y) ↦ (x, x+y)</span>.</li>
+                <li>Affine functions cannot express NAND or AND.</li>
+                <li>So CNOT alone cannot represent all classical Boolean computation.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 11. Toffoli gate</h4>
+              <ul>
+                <li>The Toffoli gate flips a target if both control qubits are 1.</li>
+                <li>It is universal for classical reversible computation.</li>
+                <li>By fixing one input appropriately, it can implement NAND behaviour.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block math">
+              <h4>📐 12. Universal quantum gate sets</h4>
+              <ul>
+                <li>A gate set is universal if any unitary can be approximated arbitrarily well by composing gates from the set.</li>
+                <li><span class="mono">{CNOT, H, P}</span> is not universal.</li>
+                <li>Replacing <span class="mono">H</span> with a smaller rotation such as <span class="mono">R<sub>π/8</sub></span> gives universality.</li>
+                <li>Another universal set mentioned in the notes is <span class="mono">{Toffoli, H, P}</span>.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 13. Solovay–Kitaev theorem</h4>
+              <ul>
+                <li>If a universal gate set is closed under inverses, then arbitrary target unitaries can be approximated efficiently.</li>
+                <li>This formalizes the idea that a finite discrete gate library can still approximate continuous quantum dynamics.</li>
+              </ul>
+            </div>
+
+            <div class="learning-block">
+              <h4>💡 14. Limits of known quantum power</h4>
+              <ul>
+                <li>Quantum advantage is about complexity, not computability: classical simulation is possible in principle, though often too expensive.</li>
+                <li>We do not know polynomial-time quantum algorithms for NP-complete problems in general.</li>
+                <li>Quantum supremacy experiments show efficient quantum sampling tasks that appear hard classically.</li>
+                <li>Simulation of physical quantum systems may become one of the most important practical uses.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sim-qec" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>🛡️ Error-correction visualizer</h3>
+              <p>Select a code and a single error location to see the syndrome and correction logic used in the lectures.</p>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-card">
+              <h4>Bit-flip / phase-flip syndrome tool</h4>
+              <p class="small">Conceptual simulator. It shows the syndrome logic and recovery choice rather than a full gate-by-gate circuit execution.</p>
+              <div class="controls">
+                <div class="control-row"><label for="qec-code">Code</label><select id="qec-code"><option value="bit">Bit-flip code</option><option value="phase">Phase-flip code</option></select></div>
+                <div class="control-row"><label for="qec-error">Single-qubit error location</label><select id="qec-error"><option value="none">No error</option><option value="first">First encoded qubit</option><option value="middle">Middle encoded qubit</option><option value="third">Third encoded qubit</option></select></div>
+              </div>
+              <div id="qec-output" class="output"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="formula-sheet" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>Formula sheet and fast facts</h3>
+              <p>Use this section for last-minute revision.</p>
+            </div>
+          </div>
+
+          <div class="formula-grid">
+            <div class="formula-card"><h4>Complex numbers</h4><p class="equation">(a + bi)(c + di) = (ac - bd) + (ad + bc)i
+conj(a + bi) = a - bi
+|a + bi| = √(a² + b²)</p></div>
+            <div class="formula-card"><h4>Qubit normalization</h4><p class="equation">|ψ⟩ = a|0⟩ + b|1⟩
+|a|² + |b|² = 1</p></div>
+            <div class="formula-card"><h4>Hadamard basis change</h4><p class="equation">H|0⟩ = |+⟩ = (|0⟩ + |1⟩)/√2
+H|1⟩ = |-⟩ = (|0⟩ - |1⟩)/√2</p></div>
+            <div class="formula-card"><h4>Measurement rule</h4><p class="equation">a|0⟩ + b|1⟩ → 0 with probability |a|²
+a|0⟩ + b|1⟩ → 1 with probability |b|²</p></div>
+            <div class="formula-card"><h4>Two-qubit state</h4><p class="equation">|ψ⟩ = a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩
+separable iff ad - bc = 0</p></div>
+            <div class="formula-card"><h4>Deutsch oracle</h4><p class="equation">F|x⟩|y⟩ = |x⟩|f(x) ⊕ y⟩
+F|x⟩|-⟩ = (-1)^{f(x)}|x⟩|-⟩</p></div>
+            <div class="formula-card"><h4>Bell states</h4><p class="equation">(|00⟩ + |11⟩)/√2
+(|00⟩ - |11⟩)/√2
+(|01⟩ + |10⟩)/√2
+(|01⟩ - |10⟩)/√2</p></div>
+            <div class="formula-card"><h4>Grover</h4><p class="equation">|s⟩ = (1/√N) Σ|x⟩
+G = 2|s⟩⟨s| - I
+r ≈ π√N / 4</p></div>
+            <div class="formula-card"><h4>BB84 basis facts</h4><p class="equation">Measure in same basis → correct bit with certainty
+Measure in other basis → random bit
+Diagonal-basis measurement = H then standard measurement</p></div>
+            <div class="formula-card"><h4>Bit-flip code</h4><p class="equation">α|0⟩ + β|1⟩ ↦ α|000⟩ + β|111⟩
+syndromes: 00 none, 10 first, 11 middle, 01 third</p></div>
+            <div class="formula-card"><h4>Phase-flip code</h4><p class="equation">Use H on each encoded qubit before syndrome extraction
+measure same syndrome logic as bit-flip code
+correct with Z, then apply H again</p></div>
+            <div class="formula-card"><h4>General single-qubit rotation</h4><p class="equation">Rθ = [ cosθ  -sinθ ]
+     [ sinθ   cosθ ]
+Lecture 4 also uses RY(θ), where the matrix contains cos(θ/2), sin(θ/2)
+Rπ/8 helps give a universal gate set</p></div>
+          </div>
+        </section>
+
+        <section id="quiz-mode" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>📝 Quiz mode</h3>
+              <p>Test yourself on the exact lecture concepts. Each answer includes an explanation, so wrong answers still help revision.</p>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="quiz-card">
+              <h4>Interactive quiz</h4>
+              <div class="quiz-meta">
+                <span class="tag" id="quiz-progress">Question 1</span>
+                <span class="tag" id="quiz-score">Score 0/0</span>
+              </div>
+              <div class="controls">
+                <div class="control-row"><label for="quiz-filter">Topic filter</label><select id="quiz-filter"><option value="all">All topics</option><option value="L1">Lecture 1</option><option value="L2">Lecture 2</option><option value="L3A">Lecture 3a</option><option value="L3B">Lecture 3b</option><option value="L4">Lecture 4</option></select></div>
+              </div>
+              <div id="quiz-output"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="glossary" class="study-section">
+          <div class="section-head">
+            <div>
+              <h3>📖 Glossary</h3>
+              <p>Quick term definitions for rapid recall.</p>
+            </div>
+          </div>
+
+          <div class="glossary-grid" id="glossary-grid"></div>
+        </section>
+
+        <div class="footer-note">
+          Built as a local study aid from the supplied lecture notes. This app focuses on the substantive quantum computing content rather than scheduling or course-administration slides.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SQRT1_2 = 1 / Math.sqrt(2);
+
+    const glossary = [
+      ["Amplitude", "A complex coefficient in a quantum state. Probabilities come from squared moduli of amplitudes."],
+      ["Ancilla", "An extra helper qubit used during a computation, often for syndrome extraction or control."],
+      ["Balanced function", "A Boolean function that outputs 0 on half of inputs and 1 on half, or in Deutsch’s one-bit case outputs different values on 0 and 1."],
+      ["Basis state", "A standard reference state such as |0⟩, |1⟩, |00⟩, or |101⟩."],
+      ["Bell state", "One of four maximally entangled two-qubit states."],
+      ["Bit flip", "An X error that swaps |0⟩ and |1⟩."],
+      ["CNOT", "A controlled-NOT gate that flips the target iff the control is 1."],
+      ["Conjugate transpose", "Transpose plus complex conjugation; written U* in the lecture notes."],
+      ["Decoherence", "Loss of quantum coherence due to interaction with the environment."],
+      ["Diagonal basis", "The basis {|+⟩, |-⟩}."],
+      ["Diffusion operator", "Grover’s operator G = 2|s⟩⟨s| - I, reflecting amplitudes about their average."],
+      ["Entanglement", "Non-factorizability of a composite quantum state."],
+      ["Global phase", "A scalar phase multiplying the whole quantum state, physically unobservable by itself."],
+      ["Hadamard gate", "The gate H that creates and removes equal superpositions between computational and diagonal bases."],
+      ["No-cloning theorem", "Statement that unknown quantum states cannot be copied perfectly by a unitary process."],
+      ["Oracle", "A black-box operation implementing a function or query in a quantum algorithm."],
+      ["Phase flip", "A Z error that changes the sign of the |1⟩ amplitude relative to |0⟩."],
+      ["Phase kickback", "The phenomenon where oracle action appears as a relative phase on a control/input register."],
+      ["QKD", "Quantum key distribution, used to establish shared secret keys."],
+      ["Qubit", "A two-level quantum information unit with state a|0⟩ + b|1⟩."],
+      ["Shor code", "A 9-qubit code that combines bit-flip and phase-flip protection."],
+      ["Stabilizer state", "A state constructible from |0⟩ states using gates such as CNOT, H, and P."],
+      ["Superdense coding", "Protocol sending two classical bits using one transmitted qubit plus shared entanglement."],
+      ["Superposition", "A linear combination of basis states."],
+      ["Syndrome", "Measured classical information identifying which error occurred without revealing the logical qubit state."],
+      ["Teleportation", "Transfer of an unknown qubit state via shared entanglement and classical bits, destroying the original."],
+      ["Toffoli gate", "A doubly controlled NOT; universal for classical reversible computation."],
+      ["Unitary operator", "A norm-preserving reversible quantum operation satisfying UU* = I."],
+      ["Universal gate set", "A set of quantum gates from which any unitary can be approximated arbitrarily well."],
+      ["W state", "The three-qubit entangled state (|001⟩ + |010⟩ + |100⟩)/√3."]
+    ];
+
+    const quizBank = [
+      { topic: "L1", q: "Why must a qubit state a|0⟩ + b|1⟩ satisfy |a|² + |b|² = 1?", options: ["Because amplitudes must be real", "Because the state must be reversible", "Because measurement probabilities must sum to 1", "Because Hadamard requires it"], answer: 2, explain: "The squared moduli are measurement probabilities, so normalization enforces total probability 1." },
+      { topic: "L1", q: "What does the Z gate do to a|0⟩ + b|1⟩?", options: ["b|0⟩ + a|1⟩", "a|0⟩ - b|1⟩", "ia|1⟩ - ib|0⟩", "(a+b)|0⟩"], answer: 1, explain: "Z leaves |0⟩ alone and negates the |1⟩ amplitude." },
+      { topic: "L1", q: "Which condition shows that a two-qubit state a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩ is separable?", options: ["a+b+c+d = 1", "ad - bc = 0", "a=d and b=c", "a²+b²+c²+d² = 0"], answer: 1, explain: "For a pure two-qubit state, separability is equivalent to ad - bc = 0." },
+      { topic: "L1", q: "Why does quantum parallelism not immediately solve all problems?", options: ["Because quantum gates are too slow", "Because you cannot directly read all superposed results by measurement", "Because qubits cannot be entangled", "Because matrices are always diagonal"], answer: 1, explain: "Measurement gives one outcome, so algorithms must use interference to make useful global properties measurable." },
+      { topic: "L1", q: "What state do you get from H|1⟩?", options: ["|+⟩", "|-⟩", "|0⟩", "i|1⟩"], answer: 1, explain: "H|1⟩ = (|0⟩ - |1⟩)/√2 = |-⟩." },
+      { topic: "L1", q: "Which state is entangled?", options: ["|00⟩", "(|01⟩ - |11⟩)/√2", "(|00⟩ - |11⟩)/√2", "(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2"], answer: 2, explain: "The Bell-type state (|00⟩ - |11⟩)/√2 cannot be factored into independent one-qubit states." },
+      { topic: "L1", q: "If you measure the first qubit of a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩ and obtain 0, what remains before renormalization?", options: ["a|00⟩ + c|10⟩", "b|01⟩ + d|11⟩", "a|00⟩ + b|01⟩", "c|10⟩ + d|11⟩"], answer: 2, explain: "Only the terms consistent with first-qubit result 0 remain: a|00⟩ + b|01⟩, then the state is renormalized." },
+
+      { topic: "L2", q: "In Deutsch’s algorithm, why is |−⟩ used on the second qubit?", options: ["It makes measurement deterministic directly", "It turns function values into relative phases", "It clones the input", "It avoids using H"], answer: 1, explain: "With |−⟩, the oracle contributes the phase factor (-1)^{f(x)}, enabling phase kickback." },
+      { topic: "L2", q: "What is the output of Deutsch’s algorithm on the first qubit after the final H if f is balanced?", options: ["|0⟩", "|1⟩", "|+⟩", "|-⟩"], answer: 1, explain: "Balanced gives |−⟩ before the final H, and H|−⟩ = |1⟩." },
+      { topic: "L2", q: "What is the no-cloning theorem about?", options: ["You cannot measure a qubit twice", "Unknown quantum states cannot be copied perfectly by a unitary", "Entangled states cannot be separated", "Quantum gates cannot be inverted"], answer: 1, explain: "That is the core statement of the no-cloning theorem." },
+      { topic: "L2", q: "In teleportation, how many classical bits must Alice send to Bob?", options: ["0", "1", "2", "4"], answer: 2, explain: "Bob needs two classical bits to know which correction to apply." },
+      { topic: "L2", q: "Why is teleportation not faster-than-light communication?", options: ["Because entanglement travels slowly", "Because Bob cannot reconstruct the state without Alice’s classical bits", "Because Bell states are classical", "Because CNOT is irreversible"], answer: 1, explain: "The classical message is essential, so relativity is not violated." },
+      { topic: "L2", q: "Superdense coding allows Alice to send what, assuming a pre-shared Bell pair?", options: ["One qubit using two classical bits", "Two classical bits using one transmitted qubit", "A cloned qubit", "An arbitrary 3-bit string"], answer: 1, explain: "That is exactly the resource tradeoff in superdense coding." },
+
+      { topic: "L3A", q: "What does Grover’s oracle do to the marked basis state?", options: ["Measures it", "Sets its amplitude to 1", "Flips its sign", "Erases all others"], answer: 2, explain: "The marked state picks up a phase of -1." },
+      { topic: "L3A", q: "What is the Grover diffusion operator?", options: ["I - 2|s⟩⟨s|", "2|s⟩⟨s| - I", "UHU", "XZX"], answer: 1, explain: "The lecture defines G = 2|s⟩⟨s| - I." },
+      { topic: "L3A", q: "Why must Grover’s algorithm stop after about π√N/4 iterations?", options: ["Because the state vector rotates past the marked state if you keep going", "Because the oracle stops working", "Because the amplitudes become complex", "Because H can only be applied finitely many times"], answer: 0, explain: "The geometric picture is a rotation toward and then away from |w⟩." },
+      { topic: "L3A", q: "What is the asymptotic classical vs quantum complexity for the Grover search problem?", options: ["O(log N) vs O(1)", "O(N) vs O(√N)", "O(√N) vs O(N)", "O(N²) vs O(N)"], answer: 1, explain: "Grover gives a quadratic speedup." },
+      { topic: "L3A", q: "Why does the 1-bit Grover example fail?", options: ["There is no oracle", "One iteration does not amplify success above 1/2", "Diffusion is non-unitary", "The marked state is not in the basis"], answer: 1, explain: "For one bit, the amplitudes do not become concentrated on the answer." },
+      { topic: "L3A", q: "After an incorrect measurement result from Grover, what can you do?", options: ["Nothing", "Use teleportation", "Check the candidate with f and rerun if needed", "Apply H once"], answer: 2, explain: "The result is checkable, so repeated runs reduce failure probability." },
+
+      { topic: "L3B", q: "How is a one-time pad decrypted?", options: ["Apply AND with the key", "Apply XOR with the same key", "Reverse the key bits", "Measure the ciphertext in the diagonal basis"], answer: 1, explain: "XORing again with the same key recovers the original message." },
+      { topic: "L3B", q: "Why is RSA relevant in these lectures?", options: ["It is a quantum key distribution protocol", "It motivates concern because Shor’s algorithm threatens factoring-based public-key cryptography", "It uses Bell states", "It is a stabilizer code"], answer: 1, explain: "The factoring vulnerability is the motivation." },
+      { topic: "L3B", q: "In BB84, what happens if Bob measures in the wrong basis?", options: ["He always gets Alice’s bit", "He gets a random bit", "The qubit is cloned", "The qubit becomes classical and useless"], answer: 1, explain: "Wrong-basis measurement gives a random outcome." },
+      { topic: "L3B", q: "On average, what fraction of BB84 qubits survive basis sifting?", options: ["All of them", "About half", "About one quarter", "None"], answer: 1, explain: "Random independent basis choices match with probability 1/2." },
+      { topic: "L3B", q: "Why can eavesdropping be detected in BB84?", options: ["Because Eve must clone qubits perfectly", "Because wrong-basis interception disturbs some bits in the sifted key", "Because Eve cannot read public messages", "Because RSA protects the channel"], answer: 1, explain: "Intercept-resend creates detectable disturbance." },
+      { topic: "L3B", q: "What does unconditional security mean here?", options: ["Secure unless factoring improves", "Secure only against classical attackers", "Secure against any attack allowed by physics", "Secure only if no one measures"], answer: 2, explain: "That is the sense in which BB84 is proved secure." },
+
+      { topic: "L4", q: "Why can’t the classical repetition code be used directly on arbitrary qubits?", options: ["Qubits are too small", "No-cloning prevents copying unknown qubit states", "Majority vote is non-unitary", "Hadamard destroys information"], answer: 1, explain: "The key obstruction is no-cloning." },
+      { topic: "L4", q: "What logical state does the bit-flip code use for α|0⟩ + β|1⟩?", options: ["α|00⟩ + β|11⟩", "α|000⟩ + β|111⟩", "α|+++⟩ + β|---⟩", "α|001⟩ + β|110⟩"], answer: 1, explain: "That is the three-qubit repetition-style encoding." },
+      { topic: "L4", q: "How does the phase-flip code relate to the bit-flip code?", options: ["It replaces CNOT with Toffoli", "It uses H to convert phase errors into bit-flip logic", "It ignores measurement", "It works only classically"], answer: 1, explain: "The Hadamard basis change is the key idea." },
+      { topic: "L4", q: "What extra basis-change step does the lecture’s phase-flip recovery use around syndrome extraction?", options: ["Apply X before and after", "Apply H to each encoded qubit before and after", "Apply P to the ancillas only", "No extra step is needed"], answer: 1, explain: "The notes explicitly apply H to every encoded qubit, turning phase flips into bit flips for syndrome detection, and then H again afterward." },
+      { topic: "L4", q: "Why can the Shor code correct arbitrary single-qubit errors?", options: ["Because every error is classical", "Because any single-qubit error can be decomposed into Pauli-like components handled by the code", "Because Toffoli is universal", "Because it uses 9 Bell states"], answer: 1, explain: "Linearity plus correction of bit and phase components gives arbitrary single-qubit correction." },
+      { topic: "L4", q: "Why is {CNOT, H, P} not universal?", options: ["Because CNOT is not unitary", "Because it generates only a finite stabilizer-state family, not arbitrary states", "Because H cannot create superposition", "Because P equals Z"], answer: 1, explain: "This set is powerful but not sufficient for arbitrary quantum computation." },
+      { topic: "L4", q: "Which gate is universal for classical Boolean computation in the lecture discussion?", options: ["CNOT", "H", "Toffoli", "P"], answer: 2, explain: "The Toffoli gate is universal for classical reversible computation." }
+    ];
+
+    const glossaryGrid = document.getElementById('glossary-grid');
+    glossary.forEach(([term, meaning]) => {
+      const card = document.createElement('div');
+      card.className = 'glossary-card';
+      card.innerHTML = `<h4>${term}</h4><p>${meaning}</p>`;
+      glossaryGrid.appendChild(card);
+    });
+
+    function c(re, im = 0) { return { re, im }; }
+    function cAdd(a, b) { return c(a.re + b.re, a.im + b.im); }
+    function cSub(a, b) { return c(a.re - b.re, a.im - b.im); }
+    function cMul(a, b) { return c(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re); }
+    function cScale(a, s) { return c(a.re * s, a.im * s); }
+    function cConj(a) { return c(a.re, -a.im); }
+    function cAbs2(a) { return a.re * a.re + a.im * a.im; }
+    function cEqSmall(a) { return Math.abs(a.re) < 1e-10 && Math.abs(a.im) < 1e-10; }
+    function cPhase(angle) { return c(Math.cos(angle), Math.sin(angle)); }
+
+    function fmtNum(n) {
+      const fixed = Math.abs(n) < 1e-10 ? 0 : n;
+      return Number(fixed.toFixed(3)).toString();
+    }
+
+    function fmtComplex(z) {
+      if (Math.abs(z.im) < 1e-10) return fmtNum(z.re);
+      if (Math.abs(z.re) < 1e-10) return `${fmtNum(z.im)}i`;
+      const sign = z.im >= 0 ? '+' : '-';
+      return `${fmtNum(z.re)} ${sign} ${fmtNum(Math.abs(z.im))}i`;
+    }
+
+    function fmtKet(state, labels) {
+      const parts = [];
+      state.forEach((amp, i) => {
+        if (cAbs2(amp) < 1e-8) return;
+        parts.push(`(${fmtComplex(amp)})${labels[i]}`);
+      });
+      return parts.length ? parts.join(' + ') : '0';
+    }
+
+    function cloneState(state) { return state.map(z => c(z.re, z.im)); }
+
+    const gates = {
+      I: [[c(1), c(0)], [c(0), c(1)]],
+      X: [[c(0), c(1)], [c(1), c(0)]],
+      Y: [[c(0), c(0, -1)], [c(0, 1), c(0)]],
+      Z: [[c(1), c(0)], [c(0), c(-1)]],
+      H: [[c(SQRT1_2), c(SQRT1_2)], [c(SQRT1_2), c(-SQRT1_2)]],
+      P: [[c(1), c(0)], [c(0), c(0, 1)]]
+    };
+
+    function applySingleQubit(state, gate) {
+      const [a, b] = state;
+      return [
+        cAdd(cMul(gate[0][0], a), cMul(gate[0][1], b)),
+        cAdd(cMul(gate[1][0], a), cMul(gate[1][1], b))
+      ];
+    }
+
+    function basisState(n, index) {
+      const size = 1 << n;
+      return Array.from({ length: size }, (_, i) => i === index ? c(1) : c(0));
+    }
+
+    function uniformState(n) {
+      const size = 1 << n;
+      const amp = 1 / Math.sqrt(size);
+      return Array.from({ length: size }, () => c(amp));
+    }
+
+    function bitMask(n, target) {
+      return 1 << (n - 1 - target);
+    }
+
+    function applyGateN(state, n, target, gate) {
+      const result = cloneState(state);
+      const mask = bitMask(n, target);
+      for (let i = 0; i < state.length; i++) {
+        if ((i & mask) !== 0) continue;
+        const j = i | mask;
+        const a = state[i];
+        const b = state[j];
+        result[i] = cAdd(cMul(gate[0][0], a), cMul(gate[0][1], b));
+        result[j] = cAdd(cMul(gate[1][0], a), cMul(gate[1][1], b));
+      }
+      return result;
+    }
+
+    function applyCNOT(state, n, control, target) {
+      const out = Array.from({ length: state.length }, () => c(0));
+      const cm = bitMask(n, control);
+      const tm = bitMask(n, target);
+      for (let i = 0; i < state.length; i++) {
+        let j = i;
+        if (i & cm) j = i ^ tm;
+        out[j] = cAdd(out[j], state[i]);
+      }
+      return out;
+    }
+
+    function probs(state) { return state.map(cAbs2); }
+    function labelsForQubits(n) { return Array.from({ length: 1 << n }, (_, i) => `|${i.toString(2).padStart(n, '0')}⟩`); }
+
+    function drawBarChart(canvas, values, labels, colors = []) {
+      const ctx = canvas.getContext('2d');
+      const { width, height } = canvas;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      ctx.fillRect(0, 0, width, height);
+
+      const pad = 28;
+      const chartH = height - pad * 2 - 24;
+      const chartW = width - pad * 2;
+      const barW = chartW / values.length;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.beginPath();
+      ctx.moveTo(pad, pad);
+      ctx.lineTo(pad, height - pad);
+      ctx.lineTo(width - pad, height - pad);
+      ctx.stroke();
+
+      for (let i = 0; i < values.length; i++) {
+        const h = Math.max(0, Math.min(1, values[i])) * chartH;
+        const x = pad + i * barW + 8;
+        const y = height - pad - h;
+        ctx.fillStyle = colors[i] || ['#6be0ff', '#a786ff', '#6fe8a7', '#ffd166', '#ff7d7d'][i % 5];
+        ctx.fillRect(x, y, Math.max(16, barW - 16), h);
+        ctx.fillStyle = '#dbe7ff';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(labels[i], x, height - 10);
+        ctx.fillText(fmtNum(values[i]), x, Math.max(16, y - 6));
+      }
+    }
+
+    // Complex explorer
+    const complexReal = document.getElementById('complex-real');
+    const complexImag = document.getElementById('complex-imag');
+    const complexRealVal = document.getElementById('complex-real-val');
+    const complexImagVal = document.getElementById('complex-imag-val');
+    const complexOutput = document.getElementById('complex-output');
+    const complexCanvas = document.getElementById('complex-canvas');
+
+    function drawComplex() {
+      const re = Number(complexReal.value);
+      const im = Number(complexImag.value);
+      complexRealVal.textContent = fmtNum(re);
+      complexImagVal.textContent = fmtNum(im);
+
+      const ctx = complexCanvas.getContext('2d');
+      const { width, height } = complexCanvas;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      ctx.fillRect(0, 0, width, height);
+      const cx = width / 2;
+      const cy = height / 2;
+      const scale = 36;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      for (let x = cx % scale; x <= width; x += scale) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = cy % scale; y <= height; y += scale) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(width, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, height); ctx.stroke();
+
+      const x = cx + re * scale;
+      const y = cy - im * scale;
+      const yc = cy + im * scale;
+
+      ctx.strokeStyle = '#6be0ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = '#6be0ff';
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = '#a786ff';
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, yc); ctx.stroke();
+      ctx.fillStyle = '#a786ff';
+      ctx.beginPath(); ctx.arc(x, yc, 5, 0, Math.PI * 2); ctx.fill();
+
+      const mod = Math.sqrt(re * re + im * im);
+      complexOutput.textContent = `z = ${fmtNum(re)} ${im >= 0 ? '+' : '-'} ${fmtNum(Math.abs(im))}i\nconj(z) = ${fmtNum(re)} ${im >= 0 ? '-' : '+'} ${fmtNum(Math.abs(im))}i\n|z| = ${fmtNum(mod)}\n|z|² = ${fmtNum(mod * mod)}`;
+    }
+    complexReal.addEventListener('input', drawComplex);
+    complexImag.addEventListener('input', drawComplex);
+
+    // Single-qubit explorer
+    const thetaSlider = document.getElementById('theta-slider');
+    const phiSlider = document.getElementById('phi-slider');
+    const thetaVal = document.getElementById('theta-val');
+    const phiVal = document.getElementById('phi-val');
+    const qubitCanvas = document.getElementById('qubit-canvas');
+    const qubitOutput = document.getElementById('qubit-output');
+    let qubitState = [c(1), c(0)];
+
+    function resetQubitFromAngles() {
+      const theta = Number(thetaSlider.value) * Math.PI / 180;
+      const phi = Number(phiSlider.value) * Math.PI / 180;
+      thetaVal.textContent = `${thetaSlider.value}°`;
+      phiVal.textContent = `${phiSlider.value}°`;
+      qubitState = [c(Math.cos(theta / 2)), cMul(cPhase(phi), c(Math.sin(theta / 2)))];
+      drawQubit();
+    }
+
+    function drawQubit() {
+      const p = probs(qubitState);
+      drawBarChart(qubitCanvas, p, ['P(0)', 'P(1)'], ['#6be0ff', '#a786ff']);
+      qubitOutput.textContent = `State = (${fmtComplex(qubitState[0])})|0⟩ + (${fmtComplex(qubitState[1])})|1⟩\nProbability of 0 = ${fmtNum(p[0])}\nProbability of 1 = ${fmtNum(p[1])}\nGlobal note: phases can change the state algebraically without changing these probabilities immediately.`;
+    }
+
+    document.getElementById('qubit-reset').addEventListener('click', resetQubitFromAngles);
+    thetaSlider.addEventListener('input', resetQubitFromAngles);
+    phiSlider.addEventListener('input', resetQubitFromAngles);
+    document.querySelectorAll('.qubit-gate').forEach(btn => {
+      btn.addEventListener('click', () => {
+        qubitState = applySingleQubit(qubitState, gates[btn.dataset.gate]);
+        drawQubit();
+      });
+    });
+    document.getElementById('qubit-measure').addEventListener('click', () => {
+      const p0 = probs(qubitState)[0];
+      const result = Math.random() < p0 ? 0 : 1;
+      qubitState = result === 0 ? [c(1), c(0)] : [c(0), c(1)];
+      drawQubit();
+      qubitOutput.textContent += `\nMeasured result = ${result}. State collapsed to |${result}⟩.`;
+    });
+
+    // Pair explorer
+    const pairCanvas = document.getElementById('pair-canvas');
+    const pairOutput = document.getElementById('pair-output');
+    let pairState = basisState(2, 0);
+    const pairLabels = labelsForQubits(2);
+
+    function drawPair() {
+      drawBarChart(pairCanvas, probs(pairState), pairLabels, ['#6be0ff','#a786ff','#6fe8a7','#ffd166']);
+      const [a,b,c1,d] = pairState;
+      const det = cSub(cMul(a,d), cMul(b,c1));
+      const entangled = cAbs2(det) > 1e-8;
+      pairOutput.textContent = `State = ${fmtKet(pairState, pairLabels)}\nSeparable test ad - bc = ${fmtComplex(det)}\nClassification: ${entangled ? 'Entangled' : 'Separable'}`;
+    }
+
+    function resetPair() {
+      pairState = basisState(2, Number(document.getElementById('basis-select').value));
+      drawPair();
+    }
+    document.getElementById('pair-reset').addEventListener('click', resetPair);
+    document.getElementById('pair-h0').addEventListener('click', () => { pairState = applyGateN(pairState, 2, 0, gates.H); drawPair(); });
+    document.getElementById('pair-h1').addEventListener('click', () => { pairState = applyGateN(pairState, 2, 1, gates.H); drawPair(); });
+    document.getElementById('pair-x0').addEventListener('click', () => { pairState = applyGateN(pairState, 2, 0, gates.X); drawPair(); });
+    document.getElementById('pair-x1').addEventListener('click', () => { pairState = applyGateN(pairState, 2, 1, gates.X); drawPair(); });
+    document.getElementById('pair-cnot01').addEventListener('click', () => { pairState = applyCNOT(pairState, 2, 0, 1); drawPair(); });
+    document.getElementById('pair-cnot10').addEventListener('click', () => { pairState = applyCNOT(pairState, 2, 1, 0); drawPair(); });
+    document.getElementById('pair-measure').addEventListener('click', () => {
+      const ps = probs(pairState);
+      const r = Math.random();
+      let acc = 0; let idx = 0;
+      for (let i = 0; i < ps.length; i++) { acc += ps[i]; if (r <= acc) { idx = i; break; } }
+      pairState = basisState(2, idx);
+      drawPair();
+      pairOutput.textContent += `\nMeasured ${pairLabels[idx]}.`;
+    });
+
+    // Deutsch
+    function deutschOracleState(kind) {
+      let state = basisState(2, 0); // |00>
+      const steps = [];
+      steps.push(['Initial', state]);
+      state = applyGateN(state, 2, 1, gates.X);
+      steps.push(['Apply X to second qubit', state]);
+      state = applyGateN(state, 2, 0, gates.H);
+      state = applyGateN(state, 2, 1, gates.H);
+      steps.push(['Apply H to both qubits', state]);
+
+      const out = Array.from({ length: 4 }, () => c(0));
+      for (let x = 0; x <= 1; x++) {
+        const fx = kind === 'const0' ? 0 : kind === 'const1' ? 1 : kind === 'identity' ? x : 1 - x;
+        for (let y = 0; y <= 1; y++) {
+          const inIndex = (x << 1) | y;
+          const outIndex = (x << 1) | (fx ^ y);
+          out[outIndex] = cAdd(out[outIndex], state[inIndex]);
+        }
+      }
+      state = out;
+      steps.push(['Apply oracle F', state]);
+      state = applyGateN(state, 2, 0, gates.H);
+      steps.push(['Apply final H to first qubit', state]);
+      return steps;
+    }
+
+    function renderDeutsch() {
+      const kind = document.getElementById('deutsch-function').value;
+      const steps = deutschOracleState(kind);
+      const labels = labelsForQubits(2);
+      const finalState = steps[steps.length - 1][1];
+      const p0 = probs(finalState)[0] + probs(finalState)[1];
+      const p1 = probs(finalState)[2] + probs(finalState)[3];
+      const verdict = p0 > p1 ? 'constant' : 'balanced';
+      document.getElementById('deutsch-output').innerHTML = `
+        <div class="steps">
+          ${steps.map(([name, st]) => `<div class="step"><strong>${name}</strong><div class="equation">${fmtKet(st, labels)}</div></div>`).join('')}
+        </div>
+        <div class="note-box good"><strong>Measured first qubit:</strong> 0 with probability ${fmtNum(p0)}, 1 with probability ${fmtNum(p1)}. Therefore the function is <strong>${verdict}</strong>.</div>
+      `;
+    }
+    document.getElementById('deutsch-function').addEventListener('change', renderDeutsch);
+
+    // Teleportation
+    function getTeleportInputState() {
+      const choice = document.getElementById('teleport-state').value;
+      if (choice === 'zero') return [c(1), c(0)];
+      if (choice === 'one') return [c(0), c(1)];
+      if (choice === 'plus') return [c(SQRT1_2), c(SQRT1_2)];
+      if (choice === 'minus') return [c(SQRT1_2), c(-SQRT1_2)];
+      if (choice === 'phase') return [c(SQRT1_2), c(0, SQRT1_2)];
+      return cloneState(qubitState);
+    }
+
+    function bobStateFromBranch(state, branchIndex) {
+      const amp0 = state[branchIndex * 2];
+      const amp1 = state[branchIndex * 2 + 1];
+      const norm = Math.sqrt(cAbs2(amp0) + cAbs2(amp1)) || 1;
+      return [cScale(amp0, 1 / norm), cScale(amp1, 1 / norm)];
+    }
+
+    function applyNamedGateSequence(state, names) {
+      let s = cloneState(state);
+      names.forEach(name => s = applySingleQubit(s, gates[name]));
+      return s;
+    }
+
+    function renderTeleportation() {
+      const input = getTeleportInputState();
+      let state = Array(8).fill(0).map(() => c(0));
+      // z qubit times Bell pair on x,y
+      for (let z = 0; z < 2; z++) {
+        state[(z << 2) | 0] = cScale(input[z], SQRT1_2);
+        state[(z << 2) | 3] = cScale(input[z], SQRT1_2);
+      }
+      state = applyCNOT(state, 3, 0, 1);
+      state = applyGateN(state, 3, 0, gates.H);
+      const branches = [
+        { bits: '00', corr: [] },
+        { bits: '01', corr: ['X'] },
+        { bits: '10', corr: ['Z'] },
+        { bits: '11', corr: ['X', 'Z'] }
+      ];
+
+      const html = branches.map((branch, idx) => {
+        const branchProb = probs(state)[idx * 2] + probs(state)[idx * 2 + 1];
+        const bobBefore = bobStateFromBranch(state, idx);
+        const bobAfter = applyNamedGateSequence(bobBefore, branch.corr);
+        return `
+          <div class="step">
+            <strong>Measurement outcome ${branch.bits}</strong>
+            <div class="equation">Probability = ${fmtNum(branchProb)}
+Bob before correction = (${fmtComplex(bobBefore[0])})|0⟩ + (${fmtComplex(bobBefore[1])})|1⟩
+Correction = ${branch.corr.length ? branch.corr.join(' then ') : 'identity'}
+Bob after correction = (${fmtComplex(bobAfter[0])})|0⟩ + (${fmtComplex(bobAfter[1])})|1⟩</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('teleport-output').innerHTML = `
+        <div class="note-box"><strong>Original input state:</strong><div class="equation">(${fmtComplex(input[0])})|0⟩ + (${fmtComplex(input[1])})|1⟩</div></div>
+        <div class="steps">${html}</div>
+        <div class="note-box good">All four branches return the same final state after Bob’s conditional correction. That is why teleportation is deterministic overall even though Alice’s measurement is random.</div>
+      `;
+    }
+    document.getElementById('teleport-state').addEventListener('change', renderTeleportation);
+
+    // Grover
+    const groverQubits = document.getElementById('grover-qubits');
+    const groverMarked = document.getElementById('grover-marked');
+    const groverCanvas = document.getElementById('grover-canvas');
+    const groverOutput = document.getElementById('grover-output');
+    let groverState = uniformState(3);
+    let groverIter = 0;
+
+    function populateMarkedOptions() {
+      const n = Number(groverQubits.value);
+      groverMarked.innerHTML = '';
+      for (let i = 0; i < (1 << n); i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `|${i.toString(2).padStart(n, '0')}⟩`;
+        groverMarked.appendChild(opt);
+      }
+      resetGrover();
+    }
+
+    function optimalIterations(n) {
+      const N = 1 << n;
+      return Math.max(1, Math.round(Math.PI * Math.sqrt(N) / 4));
+    }
+
+    function bestStoppingPoint(n) {
+      if (n === 2) return 1;
+      return optimalIterations(n);
+    }
+
+    function applyGroverStep() {
+      const marked = Number(groverMarked.value);
+      groverState[marked] = cScale(groverState[marked], -1);
+      const avg = groverState.reduce((acc, z) => cAdd(acc, z), c(0));
+      const mean = cScale(avg, 1 / groverState.length);
+      groverState = groverState.map(amp => cSub(cScale(mean, 2), amp));
+      groverIter += 1;
+      drawGrover();
+    }
+
+    function resetGrover() {
+      groverState = uniformState(Number(groverQubits.value));
+      groverIter = 0;
+      drawGrover();
+    }
+
+    function drawGrover() {
+      const n = Number(groverQubits.value);
+      const labels = labelsForQubits(n);
+      drawBarChart(groverCanvas, probs(groverState), labels);
+      const marked = Number(groverMarked.value);
+      const success = probs(groverState)[marked];
+      const formulaApprox = Math.PI * Math.sqrt(1 << n) / 4;
+      const studyStop = bestStoppingPoint(n);
+      groverOutput.innerHTML = `
+        <div class="equation">Current state = ${fmtKet(groverState, labels)}</div>
+        <div class="note-box ${groverIter === studyStop ? 'good' : ''}">
+          Iterations used = ${groverIter}<br>
+          Formula estimate r ≈ π√N/4 = ${fmtNum(formulaApprox)} ≈ ${optimalIterations(n)}<br>
+          Best study stopping point for this demo = ${studyStop}${n === 2 ? ' (special 2-qubit case from the lecture notes)' : ''}<br>
+          Success probability for marked state ${labels[marked]} = ${fmtNum(success)}
+        </div>
+      `;
+    }
+
+    groverQubits.addEventListener('change', populateMarkedOptions);
+    groverMarked.addEventListener('change', resetGrover);
+    document.getElementById('grover-reset').addEventListener('click', resetGrover);
+    document.getElementById('grover-step').addEventListener('click', applyGroverStep);
+    document.getElementById('grover-optimal').addEventListener('click', () => {
+      resetGrover();
+      for (let i = 0; i < bestStoppingPoint(Number(groverQubits.value)); i++) applyGroverStep();
+    });
+
+    // BB84
+    function randBit() { return Math.random() < 0.5 ? 0 : 1; }
+    function randBasis() { return Math.random() < 0.5 ? 's' : 'd'; }
+    function renderBB84() {
+      const len = Number(document.getElementById('bb84-length').value);
+      const eveMode = document.getElementById('bb84-eve').value;
+      const rows = [];
+      let siftedAlice = [];
+      let siftedBob = [];
+      for (let i = 0; i < len; i++) {
+        const aBit = randBit();
+        const aBasis = randBasis();
+        const eveBasis = eveMode === 'intercept' ? randBasis() : null;
+        let resentBit = aBit;
+        let resentBasis = aBasis;
+
+        if (eveMode === 'intercept') {
+          if (eveBasis !== aBasis) resentBit = randBit();
+          resentBasis = eveBasis;
+        }
+
+        const bBasis = randBasis();
+        let bBit;
+        if (bBasis === resentBasis) bBit = resentBit;
+        else bBit = randBit();
+
+        const match = aBasis === bBasis;
+        if (match) {
+          siftedAlice.push(aBit);
+          siftedBob.push(bBit);
+        }
+
+        rows.push({ i, aBit, aBasis, eveBasis, bBasis, bBit, match });
+      }
+
+      let mismatches = 0;
+      for (let i = 0; i < siftedAlice.length; i++) if (siftedAlice[i] !== siftedBob[i]) mismatches++;
+      const htmlRows = rows.map(r => `
+        <tr>
+          <td>${r.i}</td>
+          <td>${r.aBit}</td>
+          <td>${r.aBasis}</td>
+          <td>${r.eveBasis ?? '—'}</td>
+          <td>${r.bBasis}</td>
+          <td>${r.bBit}</td>
+          <td>${r.match ? '<span class="pill-good">keep</span>' : '<span class="pill-warn">discard</span>'}</td>
+        </tr>`).join('');
+
+      document.getElementById('bb84-output').innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Index</th><th>Alice bit</th><th>Alice basis</th><th>Eve basis</th><th>Bob basis</th><th>Bob bit</th><th>Sifted?</th></tr></thead>
+            <tbody>${htmlRows}</tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>Sifted Alice key:</strong> ${siftedAlice.join(' ')}<br>
+          <strong>Sifted Bob key:</strong> ${siftedBob.join(' ')}<br>
+          <strong>Mismatches in sifted positions:</strong> ${mismatches} / ${siftedAlice.length || 1}
+        </div>
+        <div class="note-box ${eveMode === 'intercept' ? 'warn' : 'good'}">
+          ${eveMode === 'intercept'
+            ? 'With intercept-resend, mismatches often appear in the sifted key, so Alice and Bob can detect disturbance by sacrificing a subset for comparison.'
+            : 'Without an attacker and ignoring noise, sifted bits should match exactly when bases match.'}
+        </div>
+      `;
+    }
+    document.getElementById('bb84-run').addEventListener('click', renderBB84);
+
+    // Error correction visualizer
+    function renderQEC() {
+      const code = document.getElementById('qec-code').value;
+      const error = document.getElementById('qec-error').value;
+      const syndromeMap = {
+        none: ['0','0','none'],
+        first: ['1','0', code === 'bit' ? 'X on first qubit' : 'Z on first qubit'],
+        middle: ['1','1', code === 'bit' ? 'X on middle qubit' : 'Z on middle qubit'],
+        third: ['0','1', code === 'bit' ? 'X on third qubit' : 'Z on third qubit']
+      };
+      const [m0, m1, correction] = syndromeMap[error];
+      const title = code === 'bit' ? 'Bit-flip code' : 'Phase-flip code';
+      const encoded = code === 'bit'
+        ? 'α|000⟩ + β|111⟩'
+        : 'After encoding into the diagonal-basis analogue, H converts phase errors into the same parity pattern as bit flips.';
+      const errorText = error === 'none'
+        ? 'No single-qubit error is applied.'
+        : code === 'bit'
+          ? `A bit flip X occurs on the ${error} encoded qubit.`
+          : `A phase flip Z occurs on the ${error} encoded qubit.`;
+      document.getElementById('qec-output').innerHTML = `
+        <div class="note-box">
+          <strong>${title}</strong><br>
+          <div class="equation">Encoding idea: ${encoded}</div>
+        </div>
+        <div class="steps">
+          <div class="step"><strong>Error model</strong><div class="equation">${errorText}</div></div>
+          <div class="step"><strong>Syndrome bits</strong><div class="equation">m₀ = ${m0}, m₁ = ${m1}</div></div>
+          <div class="step"><strong>Recovery action</strong><div class="equation">${correction}</div></div>
+        </div>
+        <div class="note-box ${code === 'phase' ? 'warn' : 'good'}">
+          ${code === 'bit'
+            ? 'The ancillas reveal which qubit differs from the others without revealing α and β.'
+            : 'The Hadamard basis change is what lets the same syndrome logic detect phase errors.'}
+        </div>
+      `;
+    }
+    document.getElementById('qec-code').addEventListener('change', renderQEC);
+    document.getElementById('qec-error').addEventListener('change', renderQEC);
+
+    // Quiz
+    const quizFilter = document.getElementById('quiz-filter');
+    const quizOutput = document.getElementById('quiz-output');
+    const quizProgress = document.getElementById('quiz-progress');
+    const quizScore = document.getElementById('quiz-score');
+    let quizState = { questions: [], index: 0, correct: 0, answered: 0, locked: false };
+
+    function filteredQuestions() {
+      const topic = quizFilter.value;
+      return topic === 'all' ? quizBank : quizBank.filter(q => q.topic === topic);
+    }
+
+    function startQuiz() {
+      quizState.questions = filteredQuestions();
+      quizState.index = 0;
+      quizState.correct = 0;
+      quizState.answered = 0;
+      quizState.locked = false;
+      renderQuiz();
+    }
+
+    function answerQuiz(choice) {
+      const current = quizState.questions[quizState.index];
+      if (!current || quizState.locked) return;
+      quizState.locked = true;
+      const ok = choice === current.answer;
+      quizState.answered += 1;
+      if (ok) quizState.correct += 1;
+      renderQuiz(ok, choice);
+    }
+
+    function nextQuiz() {
+      quizState.index = (quizState.index + 1) % quizState.questions.length;
+      quizState.locked = false;
+      renderQuiz();
+    }
+
+    function renderQuiz(lastResult = null, chosen = null) {
+      const questions = quizState.questions;
+      if (!questions.length) {
+        quizOutput.innerHTML = '<div class="note-box bad">No questions available for this filter.</div>';
+        return;
+      }
+      const q = questions[quizState.index];
+      quizProgress.textContent = `Question ${quizState.index + 1} of ${questions.length}`;
+      quizScore.textContent = `Score ${quizState.correct}/${quizState.answered}`;
+      quizOutput.innerHTML = `
+        <div class="note-box"><strong>${q.topic}</strong></div>
+        <h4 style="margin-top:14px;">${q.q}</h4>
+        <div class="quiz-options">
+          ${q.options.map((opt, i) => `<button class="quiz-option" ${quizState.locked ? 'disabled' : ''} onclick="window.__answerQuiz(${i})">${String.fromCharCode(65+i)}. ${opt}</button>`).join('')}
+        </div>
+        ${lastResult === null ? '' : `<div class="note-box ${lastResult ? 'good' : 'bad'}"><strong>${lastResult ? 'Correct' : 'Incorrect'}</strong>${chosen !== null ? `<br>Your choice: ${q.options[chosen]}` : ''}<br>Explanation: ${q.explain}</div>`}
+        <div class="button-row" style="margin-top:12px;"><button onclick="window.__nextQuiz()">Next question</button><button onclick="window.__startQuiz()">Restart filtered quiz</button></div>
+      `;
+    }
+
+    window.__answerQuiz = answerQuiz;
+    window.__nextQuiz = nextQuiz;
+    window.__startQuiz = startQuiz;
+    quizFilter.addEventListener('change', startQuiz);
+
+    // Initial render
+    drawComplex();
+    resetQubitFromAngles();
+    resetPair();
+    renderDeutsch();
+    renderTeleportation();
+    populateMarkedOptions();
+    renderBB84();
+    renderQEC();
+    startQuiz();
+    // --- SPA/Tabbed UI Logic ---
+    const style = document.createElement('style');
+    style.innerHTML = `
+      .sidebar a.nav-link.active {
+        background: rgba(2, 132, 199, 0.08);
+        border-color: rgba(2, 132, 199, 0.2);
+        color: var(--accent);
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.05);
+      }
+      .spa-hidden {
+        display: none !important;
+      }
+      .spa-visible {
+        display: block !important;
+        animation: fadeIn 0.4s ease forwards;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      /* Remove main padding top to let sections sit flush */
+      .main {
+        padding-top: 10px;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const navLinks = document.querySelectorAll('.sidebar a.nav-link');
+    // Get all sections that correspond to nav links
+    const sections = Array.from(navLinks).map(link => {
+      const id = link.getAttribute('href').substring(1);
+      return document.getElementById(id);
+    }).filter(Boolean);
+
+    function updateView() {
+      const hash = window.location.hash || '#overview';
+      
+      // Update active nav link
+      navLinks.forEach(link => {
+        if (link.getAttribute('href') === hash) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+
+      // Update visible section
+      sections.forEach(sec => {
+        if ('#' + sec.id === hash) {
+          sec.classList.remove('spa-hidden');
+          sec.classList.add('spa-visible');
+        } else {
+          sec.classList.remove('spa-visible');
+          sec.classList.add('spa-hidden');
+        }
+      });
+      
+      window.scrollTo(0, 0);
+    }
+
+    // Initialize SPA view
+    window.addEventListener('hashchange', updateView);
+    updateView();
+  </script>
+</body>
+</html>
